@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Similarity checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <h1>Similarity checker</h1>
+      <p class="lede">Each submission becomes a vector of word counts. Copied work points in the same direction.</p>
+
+      <section>
+        <h2>Submissions</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="files" accept=".txt,text/plain" multiple>
+          <span id="dropText">Choose at least {{ min_docs }} .txt files, or drop them here</span>
+        </label>
+        <button id="runBtn" class="primary" disabled>Check submissions</button>
+        <button id="sampleBtn" class="quiet">Use the 32 sample essays</button>
+        <p id="msg" class="msg" role="status"></p>
+      </section>
+
+      <section>
+        <h2>Flag threshold</h2>
+        <div class="slider-row">
+          <input type="range" id="threshold" min="0" max="1" step="0.01" value="{{ default_threshold }}" aria-label="Flag threshold">
+          <output id="thValue">{{ '%.2f'|format(default_threshold) }}</output>
+        </div>
+        <p class="hint">Pairs with cosine similarity at or above this value are flagged.</p>
+        <p class="flagcount"><strong id="flagCount">0</strong> <span id="flagLabel">pairs flagged</span></p>
+        <div class="links">
+          <a id="reportLink" href="#" download>Flag report (CSV)</a>
+          <a id="matrixLink" href="#" download>Similarity matrix (CSV)</a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Saved runs</h2>
+        <ul id="runs" class="runs"></ul>
+      </section>
+    </aside>
+
+    <main id="main" hidden>
+      <section class="block">
+        <div class="block-head">
+          <h2>Similarity matrix</h2>
+          <label class="check"><input type="checkbox" id="group" checked> Group similar documents</label>
+        </div>
+        <div class="runmeta" id="runMeta"></div>
+        <div class="heatwrap" id="heatwrap">
+          <canvas id="heat" aria-label="Heat map of pairwise cosine similarity"></canvas>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <div class="legend"><span>0 (orthogonal)</span><i id="ramp"></i><span>1 (same direction)</span><span class="flagkey">Outlined cells are flagged</span></div>
+      </section>
+
+      <section class="block">
+        <h2>Most similar pairs</h2>
+        <p class="hint" id="pairsHint"></p>
+        <div class="tablewrap"><table id="pairs"><thead><tr><th>#</th><th>Document A</th><th>Document B</th><th class="num">Cosine</th><th class="bar-col"></th><th class="num">Angle</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="block" id="sharedBlock">
+        <h2>Shared sentences</h2>
+        <div id="shared"><p class="empty">Select a pair in the matrix or the list to compare the two documents sentence by sentence.</p></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2>Are unrelated documents orthogonal?</h2>
+          <label class="check">Treat cosine below <input type="number" id="eps" min="0.01" max="1" step="0.01" value="0.10"> as nearly orthogonal</label>
+        </div>
+        <div id="ortho"></div>
+      </section>
+    </main>
+
+    <main id="welcome" class="welcome">
+      <h2>No run selected</h2>
+      <p>Upload {{ min_docs }} or more plain-text submissions, or start with the sample set. The sample contains five essays on each of five topics plus seven planted copies, so you can see exact copies, partial copies and paraphrases flagged.</p>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
